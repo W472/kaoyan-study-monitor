@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>考研全科自律监督站</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header>
+        <div>
+            <h1>🎯 考研全科自律监督站</h1>
+            <p class="header-date" id="headerDate"></p>
+        </div>
+        <div class="header-bar">
+            <span class="credit-badge" id="creditBadge">信用分: --</span>
+            <span class="countdown-badge" id="countdownBadge">距考研: --天</span>
+        </div>
+    </header>
+
+    <nav class="tab-nav" id="tabNav">
+        <button class="tab-btn active" data-tab="dashboard">📊 总览</button>
+        <button class="tab-btn" data-tab="tasks">📋 任务</button>
+        <button class="tab-btn" data-tab="focus">⏱ 专注</button>
+        <button class="tab-btn" data-tab="wrong">❌ 错题</button>
+        <button class="tab-btn" data-tab="mock">📝 模考</button>
+        <button class="tab-btn" data-tab="progress">📈 进度</button>
+        <button class="tab-btn" data-tab="vocab">📗 词汇</button>
+        <button class="tab-btn" data-tab="writing">✍ 写作</button>
+        <button class="tab-btn" data-tab="recite">🧠 背诵</button>
+        <button class="tab-btn" data-tab="checkin">🌙 打卡</button>
+    </nav>
+
+    <main>
+        <!-- ========== 总览 ========== -->
+        <div class="tab-panel active" id="panel-dashboard">
+            <section>
+                <h2>📊 今日看板</h2>
+                <div class="dashboard-grid">
+                    <div class="dash-card"><span class="dash-num" id="dashTaskDone">0</span><span class="dash-label">任务完成</span></div>
+                    <div class="dash-card dash-eng"><span class="dash-num" id="dashFocusEng">0</span><span class="dash-label">英语(分)</span></div>
+                    <div class="dash-card dash-math"><span class="dash-num" id="dashFocusMath">0</span><span class="dash-label">数学(分)</span></div>
+                    <div class="dash-card dash-408"><span class="dash-num" id="dashFocus408">0</span><span class="dash-label">408(分)</span></div>
+                    <div class="dash-card dash-pol"><span class="dash-num" id="dashFocusPol">0</span><span class="dash-label">政治(分)</span></div>
+                    <div class="dash-card"><span class="dash-num" id="dashCredit">0</span><span class="dash-label">信用分</span></div>
+                </div>
+                <div class="dash-progress-bar"><div class="dash-progress-fill" id="dashTaskBar" style="width:0%"></div></div>
+                <p class="dash-hint" id="dashHint">今日任务完成率: 0%</p>
+                <div class="focus-dist-bar" id="focusDistBar"></div>
+                <p class="dash-hint focus-dist-label" id="focusDistLabel">四科专注占比</p>
+            </section>
+            <section>
+                <h2>📈 四科进度总览</h2>
+                <div class="chart-progress-grid" id="chartProgressGrid"></div>
+            </section>
+            <section>
+                <h2>📊 近7日专注趋势</h2>
+                <div class="chart-container" id="chartFocusTrend"></div>
+            </section>
+            <section>
+                <h2>⚙ 考试设置</h2>
+                <div class="exam-setup">
+                    <label>考研日期</label>
+                    <input type="date" id="examDateInput" value="2026-12-19">
+                    <button class="btn-primary" id="btnSaveExam">保存</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========== 任务 ========== -->
+        <div class="tab-panel" id="panel-tasks">
+            <section>
+                <h2>📋 每日量化任务</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" data-subject="英语">📗 英语</button>
+                    <button class="subj-btn" data-subject="数学">📐 数学</button>
+                    <button class="subj-btn" data-subject="408">💻 408</button>
+                    <button class="subj-btn" data-subject="政治">📕 政治</button>
+                </div>
+                <form id="taskForm">
+                    <div class="form-row">
+                        <input type="text" id="taskTitle" placeholder="任务标题" required>
+                        <select id="taskSubject">
+                            <option value="单词">单词</option><option value="阅读">阅读</option><option value="写作">写作</option><option value="翻译">翻译</option>
+                            <option value="高数">高数</option><option value="线代">线代</option><option value="概率">概率</option>
+                            <option value="数据结构">数据结构</option><option value="计组">计组</option><option value="OS">OS</option><option value="计网">计网</option>
+                            <option value="马原">马原</option><option value="毛中特">毛中特</option><option value="史纲">史纲</option><option value="思修">思修</option><option value="时政">时政</option>
+                        </select>
+                    </div>
+                    <div class="type-tabs">
+                        <button type="button" class="type-tab active" data-type="lecture">📖 听课</button>
+                        <button type="button" class="type-tab" data-type="practice">✏️ 刷题</button>
+                        <button type="button" class="type-tab" data-type="review">🔄 复盘</button>
+                        <button type="button" class="type-tab" data-type="recite">🧠 背诵</button>
+                    </div>
+                    <div class="metrics-panel" id="metrics-lecture">
+                        <label>课时 <input type="number" id="lectureCount" min="1" value="1"></label>
+                        <label><input type="checkbox" id="lectureNotes"> 笔记/框架完整</label>
+                    </div>
+                    <div class="metrics-panel hidden" id="metrics-practice">
+                        <label>例题 <input type="number" id="exampleCount" min="0" value="5"></label>
+                        <label>习题 <input type="number" id="exerciseCount" min="0" value="10"></label>
+                        <label>错题 <input type="number" id="wrongCount" min="0" value="0"></label>
+                    </div>
+                    <div class="metrics-panel hidden" id="metrics-review">
+                        <label>知识点 <input type="number" id="formulaCount" min="0" value="10"></label>
+                        <label>重做 <input type="number" id="redoCount" min="0" value="3"></label>
+                    </div>
+                    <div class="metrics-panel hidden" id="metrics-recite">
+                        <label>背诵页数 <input type="number" id="recitePages" min="1" value="5"></label>
+                        <label><input type="checkbox" id="reciteCheck"> 默写通过</label>
+                    </div>
+                    <div class="form-row">
+                        <label><input type="checkbox" id="taskPriority"> ⭐ 优先(薄弱章节)</label>
+                    </div>
+                    <button type="submit" class="btn-primary">➕ 添加任务</button>
+                    <button type="button" class="btn-secondary" id="btnCopyYesterday">📋 复制昨日</button>
+                </form>
+                <div id="taskBoard">
+                    <div class="task-column" id="col-lecture"><h3>📖 听课</h3><ul class="taskList"></ul></div>
+                    <div class="task-column" id="col-practice"><h3>✏️ 刷题</h3><ul class="taskList"></ul></div>
+                    <div class="task-column" id="col-review"><h3>🔄 复盘</h3><ul class="taskList"></ul></div>
+                    <div class="task-column" id="col-recite"><h3>🧠 背诵</h3><ul class="taskList"></ul></div>
+                </div>
+            </section>
+            <section>
+                <h2>📅 阶段规划</h2>
+                <form id="phaseForm" class="inline-form">
+                    <select id="phaseSubject"><option>英语</option><option>数学</option><option>408</option><option>政治</option></select>
+                    <input type="text" id="phaseName" placeholder="阶段名称" required>
+                    <input type="date" id="phaseStart">
+                    <input type="date" id="phaseEnd">
+                    <button type="submit" class="btn-primary">添加</button>
+                </form>
+                <div id="phaseList"></div>
+            </section>
+        </div>
+
+        <!-- ========== 专注 ========== -->
+        <div class="tab-panel" id="panel-focus">
+            <section>
+                <h2>⏱ 专注计时器</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" data-focus-subj="英语" onclick="setFocusSubject('英语')">📗 英语(45m)</button>
+                    <button class="subj-btn" data-focus-subj="数学" onclick="setFocusSubject('数学')">📐 数学(50m)</button>
+                    <button class="subj-btn" data-focus-subj="408" onclick="setFocusSubject('408')">💻 408(40m)</button>
+                    <button class="subj-btn" data-focus-subj="政治" onclick="setFocusSubject('政治')">📕 政治(40m)</button>
+                </div>
+                <div class="focus-display">
+                    <div class="focus-ring" id="focusRing">
+                        <span class="focus-timer" id="focusTimer">45:00</span>
+                        <span class="focus-phase" id="focusPhase">专注中</span>
+                    </div>
+                    <div class="focus-rounds" id="focusRounds">
+                        <span class="round-dot" data-round="1">1</span>
+                        <span class="round-dot" data-round="2">2</span>
+                        <span class="round-dot" data-round="3">3</span>
+                    </div>
+                </div>
+                <div class="focus-category">
+                    <label>分类: </label>
+                    <select id="focusCategory">
+                        <option value="lecture">听课</option><option value="practice" selected>刷题</option>
+                        <option value="review">复盘</option><option value="recite">背诵</option>
+                    </select>
+                </div>
+                <div class="focus-controls">
+                    <button class="btn-primary" id="btnStart">▶ 开始</button>
+                    <button class="btn-warning hidden" id="btnPause">⏸ 暂停</button>
+                    <button class="btn-success hidden" id="btnResume">▶ 继续</button>
+                    <button class="btn-danger hidden" id="btnInterrupt">⚠ 中断</button>
+                    <button class="btn-secondary hidden" id="btnSkip">⏭ 跳过休息</button>
+                </div>
+                <div class="focus-stats">
+                    <div class="stat-item"><span class="stat-num" id="statMinutes">0</span><span class="stat-label">今日专注(分)</span></div>
+                    <div class="stat-item"><span class="stat-num" id="statInterrupted">0</span><span class="stat-label">中断次数</span></div>
+                    <div class="stat-item"><span class="stat-num stat-penalty-num" id="statPenalty">0</span><span class="stat-label">惩罚加题</span></div>
+                </div>
+            </section>
+            <section>
+                <h2>📊 近7日专注趋势</h2>
+                <div class="chart-container" id="chartFocusTrendFocus"></div>
+            </section>
+        </div>
+
+        <!-- ========== 错题 ========== -->
+        <div class="tab-panel" id="panel-wrong">
+            <section>
+                <h2>❌ 错题本</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" data-wrong-subj="英语" onclick="setWrongSubject('英语')">📗 英语</button>
+                    <button class="subj-btn" data-wrong-subj="数学" onclick="setWrongSubject('数学')">📐 数学</button>
+                    <button class="subj-btn" data-wrong-subj="408" onclick="setWrongSubject('408')">💻 408</button>
+                    <button class="subj-btn" data-wrong-subj="政治" onclick="setWrongSubject('政治')">📕 政治</button>
+                </div>
+                <div class="chart-container chart-donut-wrap" id="chartWrongDist"></div>
+                <form id="wrongForm">
+                    <div class="form-row">
+                        <input type="text" id="wSource" placeholder="习题册/来源" required>
+                        <input type="text" id="wChapter" placeholder="章节">
+                    </div>
+                    <div class="form-row">
+                        <select id="wType">
+                            <option>选择题</option><option>填空题</option><option>大题</option><option>代码题</option>
+                            <option>完形</option><option>阅读</option><option>新题型</option><option>翻译</option>
+                            <option>单选</option><option>多选</option><option>分析题</option>
+                        </select>
+                        <select id="wErrorType">
+                            <option>计算失误</option><option>公式遗忘</option><option>题型不会</option><option>审题错误</option>
+                            <option>概念混淆</option><option>代码逻辑</option><option>背诵遗忘</option><option>报文流程不清</option>
+                            <option>生词障碍</option><option>长难句</option><option>定位错误</option><option>主观脑补</option>
+                            <option>时政盲区</option><option>审题陷阱</option><option>记忆遗漏</option>
+                        </select>
+                    </div>
+                    <input type="text" id="wTags" placeholder="标签，如：极限,连续 或 TCP,UDP" class="full-width-input">
+                    <textarea id="wNote" rows="3" placeholder="错因分析、正确思路..."></textarea>
+                    <div class="form-row"><label>重做日期 <input type="date" id="wRedoDate"></label></div>
+                    <button type="submit" class="btn-primary">➕ 录入错题</button>
+                </form>
+                <div id="wrongList"></div>
+            </section>
+            <section>
+                <h2>📊 刷题日志</h2>
+                <form id="problemForm" class="inline-form">
+                    <select id="pSubject"><option>英语</option><option>数学</option><option>408</option><option>政治</option></select>
+                    <input type="text" id="pSource" placeholder="习题册" required>
+                    <input type="text" id="pChapter" placeholder="章节">
+                    <select id="pType">
+                        <option>选择题</option><option>填空题</option><option>大题</option><option>代码题</option>
+                        <option>阅读</option><option>完形</option><option>翻译</option>
+                        <option>单选</option><option>多选</option><option>分析题</option>
+                    </select>
+                    <input type="number" id="pTotal" placeholder="总数" min="0" value="10">
+                    <input type="number" id="pCorrect" placeholder="对" min="0" value="0">
+                    <input type="number" id="pWrong" placeholder="错" min="0" value="0">
+                    <button type="submit" class="btn-primary">记录</button>
+                </form>
+            </section>
+        </div>
+
+        <!-- ========== 模考 ========== -->
+        <div class="tab-panel" id="panel-mock">
+            <section>
+                <h2>📝 模考记录</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" data-mock-subj="英语" onclick="setMockSubject('英语')">📗 英语(100)</button>
+                    <button class="subj-btn" data-mock-subj="数学" onclick="setMockSubject('数学')">📐 数学(150)</button>
+                    <button class="subj-btn" data-mock-subj="408" onclick="setMockSubject('408')">💻 408(150)</button>
+                    <button class="subj-btn" data-mock-subj="政治" onclick="setMockSubject('政治')">📕 政治(100)</button>
+                </div>
+                <form id="mockForm">
+                    <div class="form-row"><input type="text" id="mockName" placeholder="模考名称" required></div>
+                    <div class="mock-scores">
+                        <div class="mock-input-group"><label>客观/选择</label><input type="number" id="mockChoice" min="0" value="0" step="1"><span class="mock-total" id="mockChoiceMax">/ 客观分</span></div>
+                        <div class="mock-input-group"><label>主观/大题</label><input type="number" id="mockBig" min="0" value="0" step="1"><span class="mock-total" id="mockBigMax">/ 主观分</span></div>
+                    </div>
+                    <div class="mock-total-score">总分: <strong id="mockTotalDisplay">0</strong> / <span id="mockFullScore">100</span></div>
+                    <textarea id="mockNote" rows="2" placeholder="薄弱点..."></textarea>
+                    <button type="submit" class="btn-primary">💾 保存成绩</button>
+                </form>
+                <div id="mockChart"></div>
+                <div id="mockList"></div>
+            </section>
+        </div>
+
+        <!-- ========== 进度 ========== -->
+        <div class="tab-panel" id="panel-progress">
+            <section>
+                <h2>📈 章节进度</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" onclick="showProgressGroup('eng')">📗 英语</button>
+                    <button class="subj-btn" onclick="showProgressGroup('math')">📐 数学</button>
+                    <button class="subj-btn" onclick="showProgressGroup('408')">💻 408</button>
+                    <button class="subj-btn" onclick="showProgressGroup('pol')">📕 政治</button>
+                </div>
+                <div id="progressEngGroup" class="progress-subjects">
+                    <div class="progress-col"><h3>📗 单词</h3><div id="progressVocab" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>📖 阅读</h3><div id="progressReading" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>✍ 写作</h3><div id="progressWriting" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>🈵 翻译</h3><div id="progressTrans" class="chapter-list"></div></div>
+                </div>
+                <div id="progressMathGroup" class="progress-subjects hidden">
+                    <div class="progress-col"><h3>📐 高数</h3><div id="progressMath" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>📏 线代</h3><div id="progressLinear" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>🎲 概率</h3><div id="progressProb" class="chapter-list"></div></div>
+                </div>
+                <div id="progress408Group" class="progress-subjects hidden">
+                    <div class="progress-col"><h3>📊 数据结构</h3><div id="progressDS" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>🖥 计组</h3><div id="progressCO" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>⚙ OS</h3><div id="progressOS" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>🌐 计网</h3><div id="progressCN" class="chapter-list"></div></div>
+                </div>
+                <div id="progressPolGroup" class="progress-subjects hidden">
+                    <div class="progress-col"><h3>📕 马原</h3><div id="progressMarx" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>📕 毛中特</h3><div id="progressMao" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>📕 史纲</h3><div id="progressHist" class="chapter-list"></div></div>
+                    <div class="progress-col"><h3>📕 思修</h3><div id="progressMoral" class="chapter-list"></div></div>
+                </div>
+                <form id="addChapterForm" class="inline-form">
+                    <select id="acSubject">
+                        <option>单词</option><option>阅读</option><option>写作</option><option>翻译</option>
+                        <option>高数</option><option>线代</option><option>概率</option>
+                        <option>数据结构</option><option>计组</option><option>OS</option><option>计网</option>
+                        <option>马原</option><option>毛中特</option><option>史纲</option><option>思修</option><option>时政</option>
+                    </select>
+                    <input type="text" id="acChapter" placeholder="章节名" required>
+                    <button type="submit" class="btn-primary">添加章节</button>
+                </form>
+            </section>
+            <section>
+                <h2>🏅 自律信用分</h2>
+                <div class="credit-display">
+                    <div class="credit-score" id="creditScore">0</div>
+                    <div class="credit-level" id="creditLevel">--</div>
+                </div>
+                <div id="creditLog"></div>
+            </section>
+        </div>
+
+        <!-- ========== 英语词汇 ========== -->
+        <div class="tab-panel" id="panel-vocab">
+            <section>
+                <h2>📗 艾宾浩斯单词背诵系统</h2>
+                <p class="rule-hint">当天 → D+2 → D+4 → D+7 → D+15 滚动复习，漏复习标红提醒</p>
+                <div class="subject-switch" style="margin-bottom:10px">
+                    <button class="subj-btn active" onclick="setVocabCat(this,'核心词')">核心词</button>
+                    <button class="subj-btn" onclick="setVocabCat(this,'熟词僻义')">熟词僻义</button>
+                    <button class="subj-btn" onclick="setVocabCat(this,'真题生词')">真题生词</button>
+                    <button class="subj-btn" onclick="setVocabCat(this,'作文高频词')">作文高频词</button>
+                </div>
+                <form id="vocabForm">
+                    <div class="form-row">
+                        <input type="text" id="vocabWord" placeholder="单词" required>
+                        <input type="text" id="vocabMeaning" placeholder="释义" required>
+                    </div>
+                    <input type="text" id="vocabExample" placeholder="例句（可选）" class="full-width-input">
+                    <button type="submit" class="btn-primary">➕ 添加单词</button>
+                </form>
+                <div id="vocabList"></div>
+            </section>
+            <section>
+                <h2>🔍 遮挡自测模式</h2>
+                <p class="rule-hint">点击单词卡片翻转查看释义，不会的点击「加入生词」</p>
+                <div id="vocabTestArea"></div>
+                <button class="btn-primary" id="btnStartVocabTest" style="margin-top:10px">🎯 开始自测（随机10词）</button>
+            </section>
+        </div>
+
+        <!-- ========== 英语写作 ========== -->
+        <div class="tab-panel" id="panel-writing">
+            <section>
+                <h2>✍ 写作 & 翻译输出监督</h2>
+                <p class="rule-hint">每周强制：1篇大作文 + 1篇小作文 + 翻译练习。眼高手低是考研大忌！</p>
+                <form id="writingForm">
+                    <div class="form-row">
+                        <select id="writingType">
+                            <option>大作文</option><option>小作文</option><option>翻译</option><option>功能句模板</option>
+                        </select>
+                        <input type="text" id="writingTopic" placeholder="主题/题目" required>
+                    </div>
+                    <textarea id="writingContent" rows="5" placeholder="正文内容 / 翻译原文..."></textarea>
+                    <div class="form-row">
+                        <input type="number" id="writingWordCount" placeholder="字数" min="0" value="0">
+                    </div>
+                    <input type="text" id="writingNote" placeholder="难点/好句/模板总结..." class="full-width-input">
+                    <button type="submit" class="btn-primary">💾 提交记录</button>
+                </form>
+                <div id="writingList"></div>
+            </section>
+            <section>
+                <h2>📊 本周写作统计</h2>
+                <div id="writingStats" class="dash-hint">暂无数据</div>
+            </section>
+        </div>
+
+        <!-- ========== 背诵 ========== -->
+        <div class="tab-panel" id="panel-recite">
+            <section>
+                <h2>🧠 艾宾浩斯背诵系统</h2>
+                <p class="rule-hint">当天 → 第2天 → 第4天 → 第7天 滚动复习 | 支持408考点 + 政治背诵</p>
+                <form id="reciteForm">
+                    <div class="form-row">
+                        <select id="recSubject">
+                            <option>计算机网络</option><option>OS</option><option>计组</option><option>数据结构</option>
+                            <option>马原</option><option>毛中特</option><option>史纲</option><option>思修</option><option>时政</option>
+                        </select>
+                        <input type="text" id="recTopic" placeholder="背诵主题" required>
+                    </div>
+                    <textarea id="recContent" rows="3" placeholder="背诵内容要点..."></textarea>
+                    <button type="submit" class="btn-primary">➕ 新增背诵项</button>
+                </form>
+                <div id="reciteList"></div>
+            </section>
+            <section>
+                <h2>🗺 思维导图 / 框架记录</h2>
+                <form id="mindmapForm" class="inline-form">
+                    <select id="mmSubject">
+                        <option>数据结构</option><option>计组</option><option>OS</option><option>计网</option>
+                        <option>马原</option><option>毛中特</option><option>史纲</option><option>思修</option>
+                    </select>
+                    <input type="text" id="mmChapter" placeholder="章节" required>
+                    <button type="submit" class="btn-primary">📝 记录</button>
+                </form>
+                <div id="mindmapList"></div>
+            </section>
+        </div>
+
+        <!-- ========== 打卡 ========== -->
+        <div class="tab-panel" id="panel-checkin">
+            <section>
+                <h2>🌙 每日闭环打卡</h2>
+                <div class="subject-switch">
+                    <button class="subj-btn active" data-checkin-subj="英语" onclick="setCheckinSubject('英语')">📗 英语</button>
+                    <button class="subj-btn" data-checkin-subj="数学" onclick="setCheckinSubject('数学')">📐 数学</button>
+                    <button class="subj-btn" data-checkin-subj="408" onclick="setCheckinSubject('408')">💻 408</button>
+                    <button class="subj-btn" data-checkin-subj="政治" onclick="setCheckinSubject('政治')">📕 政治</button>
+                </div>
+                <form id="reflectionForm">
+                    <div class="input-group">
+                        <label class="group-label">1️⃣ 今日任务完成率</label>
+                        <div class="pct-input"><input type="number" id="refPct" min="0" max="100" placeholder="0-100"><span>%</span></div>
+                    </div>
+                    <div class="input-group">
+                        <label class="group-label">2️⃣ 未完成原因</label>
+                        <select id="refReason"><option value="">请选择...</option><option>走神</option><option>知识点难</option><option>任务过多</option><option>背诵耗时久</option><option>玩手机</option><option>知识点枯燥</option><option>多选错太多</option></select>
+                        <input type="text" id="refReasonText" placeholder="或其他原因">
+                    </div>
+                    <div class="input-group">
+                        <label class="group-label">3️⃣ 明日调整</label>
+                        <select id="refAdjust"><option value="">请选择...</option><option>减少任务</option><option>提前看知识点</option><option>早起一小时</option><option>优化分配</option><option>加旧题复盘</option><option>拆分背诵量</option></select>
+                        <input type="text" id="refAdjustText" placeholder="或其他调整">
+                    </div>
+                    <div class="input-group"><label class="group-label">今日错题数</label><input type="number" id="refWrong" min="0" value="0"></div>
+                    <div class="input-group"><label class="group-label">备注</label><textarea id="refNote" rows="3" placeholder="今天的感受..."></textarea></div>
+                    <button type="submit" class="btn-primary btn-full">💾 保存打卡</button>
+                </form>
+                <div class="reflection-preview"><h4>📋 打卡模板</h4><p id="refTemplate">日期 | --% | 0道 | -- | --</p></div>
+            </section>
+            <section>
+                <h2>📜 打卡历史</h2>
+                <div id="reflectionHistory"></div>
+            </section>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
